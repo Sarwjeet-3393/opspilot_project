@@ -13,7 +13,7 @@ Nothing merges, deploys or overrides a policy without a person who has the right
 
 ![Scenario 1: a verified fix waiting for an Eng lead](docs/screenshots/02-scenario1-awaiting-approval.png)
 
-**For evaluators:** [SUBMISSION.md](SUBMISSION.md) maps every requirement to the code and to the test that proves it. A 92-second captioned walkthrough of all five scenarios is in [docs/demo/opspilot-walkthrough.mp4](docs/demo/opspilot-walkthrough.mp4).
+**For evaluators:** [SUBMISSION.md](SUBMISSION.md) maps every requirement to the code and to the test that proves it. A 92-second captioned walkthrough of all five scenarios is in [demo_video/opspilot-walkthrough.mp4](demo_video/opspilot-walkthrough.mp4).
 
 ## Contents
 - [Quick start](#quick-start)
