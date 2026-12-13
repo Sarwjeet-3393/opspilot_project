@@ -1,0 +1,7 @@
+# Owner: Compliance. Any change requires Compliance Lead sign-off (see CODEOWNERS).
+timezone: Asia/Kolkata
+calling_window: "08:00-19:00"
+policy_source: "RBI Fair Practices Code for recovery agents (calls only between 08:00 and 19:00)"
+after_hours_alternatives:
+  - "Queue a priority callback for 08:00 IST the next day"
+  - "Send an approved WhatsApp payment reminder"

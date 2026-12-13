@@ -1,0 +1,2 @@
+Task: extract_constraints.
+A stakeholder sent a message about an active PRD. Decide whether it proposes a requirement change. If so, express each proposed change as a typed constraint using the same subject/attribute vocabulary as the existing decisions in the case data, so they can be compared mechanically. Time windows use op "within" and value "HH:MM-HH:MM" (24-hour, IST). Use scope_accounts for segments such as "vip"; otherwise "all".

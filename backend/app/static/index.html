@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#13233a">
+<title>OpsPilot</title>
+<link rel="icon" type="image/svg+xml" href="/static/brand/favicon.svg">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/brand.css">
+</head>
+<body>
+<a class="skip" href="#composer-text">Skip to message box</a>
+<header class="topbar">
+  <a class="brand" href="#cases" aria-label="OpsPilot home"><span class="logo" aria-hidden="true"></span><span class="wordmark">OpsPilot</span></a>
+  <nav class="views" aria-label="Views">
+    <a href="#cases" data-view="cases">Cases</a>
+    <a href="#ops" data-view="ops">Ops board</a>
+    <a href="#evals" data-view="evals">Evals</a>
+  </nav>
+  <div class="controls">
+    <span class="mode" id="mode" title="Model mode"></span>
+    <span class="clock" id="clock" title="Scenario clock (IST)"></span>
+    <div class="seg" role="group" aria-label="Time controls">
+      <button type="button" id="advance" title="Advance the scenario clock by 24 hours">+24h</button>
+      <button type="button" id="watchdog" title="Run the ownership watchdog now">Run watchdog</button>
+    </div>
+    <button type="button" id="demo-toggle" class="ghost" aria-expanded="false" aria-controls="demo" title="Demo checklist (D)">Demo <span id="demo-progress" class="mono small muted"></span></button>
+    <button type="button" id="chaos-toggle" class="ghost" aria-expanded="false" aria-controls="chaos">Chaos</button>
+    <button type="button" id="inbox-toggle" class="ghost inbox-btn" aria-expanded="false" aria-controls="inbox" title="Notifications for your role (I)">
+      Inbox <span id="inbox-count" class="count" hidden></span>
+    </button>
+    <label class="role"><span class="visually-hidden">Acting as</span>
+      <select id="role">
+        <option value="ops_rep">Ops rep · asha.ops</option>
+        <option value="pm">PM · neha.pm</option>
+        <option value="eng_lead">Eng lead · priya.eng</option>
+        <option value="compliance">Compliance · anil.compliance</option>
+        <option value="admin">Admin · admin</option>
+      </select>
+    </label>
+    <select id="theme" class="theme" aria-label="Theme" title="Theme">
+      <option value="system">◐ System</option>
+      <option value="light">☀ Light</option>
+      <option value="dark">☾ Dark</option>
+    </select>
+    <button type="button" id="help-toggle" class="ghost icon" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+  </div>
+</header>
+
+<aside id="demo" class="drawer demo" hidden aria-label="Demo checklist">
+  <div class="row between"><h3>Demo checklist</h3><span id="demo-count" class="mono small muted"></span></div>
+  <p class="muted small">Ticks itself off as you go. Each item says what to do next.</p>
+  <div class="meter"><span id="demo-meter"></span></div>
+  <ol id="demo-list" class="demo-list"></ol>
+</aside>
+
+<aside id="chaos" class="drawer" hidden aria-label="Failure injection">
+  <h3>Failure injection</h3>
+  <p class="muted small">Inject faults to show how the agent recovers. Requires Eng lead or Admin.</p>
+  <label><input type="checkbox" id="chaos-pytest"> Fail the first test run after the next patch</label>
+  <label><input type="checkbox" id="chaos-timeout"> Time out the next log search once (retry path)</label>
+  <div class="row"><button type="button" id="chaos-apply" class="primary">Apply</button></div>
+  <hr>
+  <button type="button" id="chaos-contradict">Send stakeholder contradiction to latest PRD</button>
+  <p id="chaos-status" class="muted small" role="status"></p>
+</aside>
+
+<aside id="inbox" class="drawer inbox" hidden aria-label="Inbox">
+  <div class="row between"><h3>Inbox</h3><span class="muted small" id="inbox-role"></span></div>
+  <div id="inbox-list"></div>
+</aside>
+
+<div id="help" class="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="row between"><h3 id="help-title">Keyboard shortcuts</h3><button type="button" class="ghost icon" id="help-close" aria-label="Close">✕</button></div>
+    <dl class="keys">
+      <dt><kbd>/</kbd></dt><dd>Search cases</dd>
+      <dt><kbd>N</kbd></dt><dd>New request</dd>
+      <dt><kbd>J</kbd> <kbd>K</kbd></dt><dd>Next / previous case</dd>
+      <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Overview, Evidence, Patch &amp; tests, PRD</dd>
+      <dt><kbd>R</kbd></dt><dd>Focus the reply box</dd>
+      <dt><kbd>D</kbd> <kbd>I</kbd></dt><dd>Demo checklist, Inbox</dd>
+      <dt><kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>5</kbd></dt><dd>Act as Ops rep, PM, Eng lead, Compliance, Admin</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close panels</dd>
+    </dl>
+    <label class="kbd-toggle"><input type="checkbox" id="kbd-toggle" checked> Single-key shortcuts (turn off if you use speech input)</label>
+  </div>
+</div>
+
+<main id="view-cases" class="layout">
+  <section class="sidebar" aria-label="Case queue">
+    <button type="button" id="new-case" class="primary wide">New request <kbd class="kbd-hint">N</kbd></button>
+    <div class="search">
+      <input id="search" type="search" placeholder="Search cases  /" aria-label="Search cases" autocomplete="off">
+      <label class="filter"><input type="checkbox" id="mine"> Waiting on me</label>
+    </div>
+    <div id="case-groups"></div>
+  </section>
+
+  <section class="center" aria-label="Case timeline">
+    <div id="welcome" class="welcome">
+      <h1 id="welcome-title">What's going on?</h1>
+      <p class="muted lede">Describe a problem or a need in your own words. OpsPilot asks only what it can't find out itself, investigates with read-only tools, and asks a human before anything ships.</p>
+      <form id="start-form" class="start">
+        <textarea id="start-text" rows="3" aria-labelledby="welcome-title" placeholder="e.g. The collection dashboard is showing incorrect numbers."></textarea>
+        <div class="row between"><span class="muted small">Submitting as <b id="start-role"></b> · Enter to submit, Shift+Enter for a new line</span><button type="submit" class="primary">Submit</button></div>
+      </form>
+      <h2>Try a scenario</h2>
+      <div class="samples" id="samples"></div>
+    </div>
+    <div id="case" hidden>
+      <div class="case-head">
+        <div class="title-row">
+          <span id="case-id" class="mono muted"></span>
+          <h1 id="case-title" tabindex="-1"></h1>
+          <div class="pills"><span id="case-status" class="pill"></span><span id="case-label" class="pill"></span></div>
+        </div>
+        <ol id="stepper" class="stepper" aria-label="Progress"></ol>
+        <div id="next" class="next"></div>
+      </div>
+      <div class="timeline-bar">
+        <span class="muted small" id="case-cost"></span>
+        <label class="small toggle"><input type="checkbox" id="show-steps"> Show every agent step</label>
+      </div>
+      <ol id="timeline" class="timeline" aria-label="Case timeline"></ol>
+      <div id="working" class="working" hidden><span class="spinner" aria-hidden="true"></span><span id="working-text">Working…</span></div>
+      <div id="chips" class="chips"></div>
+      <form id="composer" class="composer">
+        <div class="composer-box">
+          <textarea id="composer-text" rows="2" placeholder="Reply, add detail, or propose a change…" aria-label="Message" aria-describedby="composer-hint"></textarea>
+          <div class="composer-foot"><span id="composer-hint" class="muted small"></span><button type="submit" class="primary">Send</button></div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="rail" aria-label="Case state">
+    <div id="rail-empty" class="rail-empty">
+      <h3>How OpsPilot works</h3>
+      <ol class="how">
+        <li><b>Asks less.</b> It fills what it can from logs, the ledger and the knowledge base, and asks only the question that best separates hypotheses.</li>
+        <li><b>Proves claims.</b> Every root cause quotes a recorded tool output. Unverifiable claims are rejected.</li>
+        <li><b>Fixes safely.</b> Repro test red before the patch, full suite, hidden acceptance tests, in an isolated branch.</li>
+        <li><b>Waits for people.</b> PRs, merges, PRDs and conflicts need the right role. Regulatory rules can't be overridden.</li>
+        <li><b>Follows up.</b> Nudges stale approvals and checks that the fix worked.</li>
+      </ol>
+      <p class="muted small">Press <kbd>?</kbd> for keyboard shortcuts, or open <b>Demo</b> for a guided checklist.</p>
+    </div>
+    <div id="rail" hidden>
+      <div id="action-bar" class="action-bar"></div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tabbtn-overview" aria-controls="tab-overview" data-tab="overview" aria-selected="true" tabindex="0">Overview</button>
+        <button type="button" role="tab" id="tabbtn-evidence" aria-controls="tab-evidence" data-tab="evidence" aria-selected="false" tabindex="-1">Evidence</button>
+        <button type="button" role="tab" id="tabbtn-patch" aria-controls="tab-patch" data-tab="patch" aria-selected="false" tabindex="-1">Patch &amp; tests</button>
+        <button type="button" role="tab" id="tabbtn-prd" aria-controls="tab-prd" data-tab="prd" aria-selected="false" tabindex="-1">PRD</button>
+      </div>
+      <div id="tab-overview" class="tab" role="tabpanel" aria-labelledby="tabbtn-overview" tabindex="0"></div>
+      <div id="tab-evidence" class="tab" role="tabpanel" aria-labelledby="tabbtn-evidence" tabindex="0" hidden></div>
+      <div id="tab-patch" class="tab" role="tabpanel" aria-labelledby="tabbtn-patch" tabindex="0" hidden></div>
+      <div id="tab-prd" class="tab" role="tabpanel" aria-labelledby="tabbtn-prd" tabindex="0" hidden></div>
+    </div>
+  </section>
+</main>
+
+<main id="view-ops" class="page" hidden>
+  <div class="row between"><h1>Ownership board</h1><span class="muted small" id="ops-meta"></span></div>
+  <div id="ops-kpis" class="metrics"></div>
+  <div class="grid2">
+    <section><h2>Pending approvals</h2><div id="ops-approvals"></div></section>
+    <section><h2>Escalations</h2><div id="ops-escalations"></div></section>
+    <section><h2>Tickets</h2><div id="ops-tickets"></div></section>
+    <section><h2>Conflicts</h2><div id="ops-conflicts"></div></section>
+  </div>
+  <section><h2>Notifications sent</h2><div id="ops-notifications"></div></section>
+</main>
+
+<main id="view-evals" class="page" hidden>
+  <div class="row between"><h1>AI quality &amp; cost</h1><div class="row"><span id="eval-why" class="reason" hidden></span><button type="button" id="eval-run" class="primary" aria-describedby="eval-why">Run eval suite</button></div></div>
+  <p class="muted" id="eval-meta"></p>
+  <div id="eval-metrics" class="metrics"></div>
+  <div id="eval-categories" class="cats"></div>
+  <div id="eval-cases"></div>
+</main>
+
+<div id="sr-live" class="visually-hidden" role="status" aria-live="polite"></div>
+<div id="sr-alert" class="visually-hidden" role="alert"></div>
+<div id="toast" class="toast" hidden><span id="toast-text"></span><button type="button" id="toast-action" hidden></button></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

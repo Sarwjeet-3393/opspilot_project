@@ -1,0 +1,4 @@
+# Owner: Collections Ops. Template ids must be approved by the WhatsApp gateway.
+reminder_template: tpl_reminder_v1
+sender_id: COLLECT-IN
+max_attempts: 3

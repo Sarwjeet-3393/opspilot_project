@@ -1,0 +1,14 @@
+# Untested in this environment (Docker daemon unavailable during development). The local uvicorn path is the tested one.
+services:
+  opspilot:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      OPSPILOT_RUNTIME: /data/runtime
+      # Set ANTHROPIC_API_KEY to use live Claude models; otherwise the offline model runs.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - opspilot_runtime:/data
+volumes:
+  opspilot_runtime:

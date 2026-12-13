@@ -1,0 +1,23 @@
+[
+  {"doc_type": "business_rule", "key": "calling_window", "title": "Collections calling window (2023 policy)",
+   "content": "Outbound collection calls were allowed between 08:00 and 20:00 IST.",
+   "metadata": {"source": "Collections policy v1 (2023)"}},
+  {"doc_type": "business_rule", "key": "calling_window", "title": "Collections calling window",
+   "content": "Outbound collection calls to borrowers are only permitted between 08:00 and 19:00 IST, as required by the RBI Fair Practices Code for recovery agents. The dialer enforces this from config/compliance_rules.yaml and rejects other calls with COMPLIANCE_WINDOW_CLOSED. After-hours alternatives: queue a priority callback for 08:00 IST, or send an approved WhatsApp payment reminder.",
+   "metadata": {"source": "config/compliance_rules.yaml", "authority": "regulatory", "subject": "outbound_call", "attribute": "allowed_window", "value": "08:00-19:00"}},
+  {"doc_type": "product_doc", "key": "dashboard", "title": "Daily collections dashboard",
+   "content": "The collections dashboard reports amounts collected per branch for an IST business day (00:00 to 23:59 Asia/Kolkata). Reversed payments are excluded. A payment split across installments counts once at its full amount. Branch managers review it every morning at 09:00 IST.",
+   "metadata": {"service": "dashboard"}},
+  {"doc_type": "product_doc", "key": "agent_workspace", "title": "Agent workspace and dialer",
+   "content": "Collections agents handle 110 to 130 calls per day in the agent workspace. Average handle time (AHT) is tracked per call and includes after-call work. After each call, agents select a disposition manually and type free-text notes into the CRM notes field. The dialer schedules follow-up calls from the disposition. Productivity KPIs: AHT, calls per agent-hour, promise-to-pay rate.",
+   "metadata": {"service": "dialer", "metrics": ["AHT", "calls_per_agent_hour", "promise_to_pay_rate"]}},
+  {"doc_type": "product_doc", "key": "whatsapp", "title": "WhatsApp payment reminders",
+   "content": "Payment reminders are sent through the WhatsApp Business gateway using pre-approved templates. Template ids are versioned; tpl_reminder_v2 was approved in November 2026 and tpl_reminder_v1 was retired by the gateway. The template id is set in config/whatsapp.yaml.",
+   "metadata": {"service": "whatsapp"}},
+  {"doc_type": "product_doc", "key": "reconciliation", "title": "Partial EMI reconciliation",
+   "content": "The nightly settlement job posts partial EMI payments to the installment ledger in batches. The settlement API can time out, and the job then retries the whole batch. Postings must be exact to the paisa and each settlement batch must post at most once per installment.",
+   "metadata": {"service": "reconciliation"}},
+  {"doc_type": "resolved_bug", "key": "dialer_latency_oct", "title": "Dialer queue latency spike (Oct 2026)",
+   "content": "Dialer call queueing slowed to 4 seconds per call for Mumbai agents. Root cause: missing index on call_queue.agent_id. Fixed by adding the index. Resolved 2026-10-14.",
+   "metadata": {"service": "dialer"}}
+]

@@ -1,0 +1,2 @@
+Task: root_cause.
+Using the evidence (source files, logs, read-only query results, knowledge docs), explain the expected behaviour, the actual behaviour, and rank hypotheses for the cause. Each hypothesis needs citations that quote the exact evidence. List the files a fix would change and set fix_kind: "code", "config", "schema" (needs a database migration), or "none" if the evidence does not show a defect.

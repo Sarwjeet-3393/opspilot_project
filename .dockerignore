@@ -1,0 +1,11 @@
+.venv/
+.runtime/
+.git/
+.env
+**/__pycache__/
+.pytest_cache/
+docs/demo/
+docs/screenshots/
+evals/reports/screenshots/
+sandbox_app/data/
+sandbox_app/logs/
